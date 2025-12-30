@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lucky Partner Wheel - Find Your Match!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #8E2DE2 0%, #4A00E0 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: white;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            color: #FFD700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .tagline {
+            font-size: 1.2rem;
+            color: #FFD700;
+            font-style: italic;
+            margin-bottom: 20px;
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 1000px;
+            gap: 30px;
+        }
+        
+        @media (min-width: 800px) {
+            .container {
+                flex-direction: row;
+                justify-content: center;
+                align-items: flex-start;
+            }
+        }
+        
+        .wheel-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .wheel {
+            position: relative;
+            width: 350px;
+            height: 350px;
+            margin-bottom: 25px;
+        }
+        
+        .wheel-circle {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #f1f1f1;
+            overflow: hidden;
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.4);
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.83, 0.67);
+        }
+        
+        .wheel-segment {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: bottom right;
+            left: 0;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .segment-photo {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid white;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .segment-name {
+            font-weight: bold;
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        
+        .segment-type {
+            color: #666;
+            font-size: 13px;
+            background: rgba(255, 215, 0, 0.2);
+            padding: 3px 10px;
+            border-radius: 15px;
+        }
+        
+        .spin-button {
+            background: linear-gradient(to right, #FF416C, #FF4B2B);
+            color: white;
+            border: none;
+            padding: 18px 45px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        .spin-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.4);
+        }
+        
+        .spin-button:active {
+            transform: translateY(1px);
+        }
+        
+        .spin-button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .pointer {
+            position: absolute;
+            top: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 35px;
+            height: 50px;
+            z-index: 10;
+        }
+        
+        .pointer:before {
+            content: "";
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 17px solid transparent;
+            border-right: 17px solid transparent;
+            border-top: 35px solid #FFD700;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4));
+        }
+        
+        .result-section {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .winner-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            display: none;
+            border: 5px solid #FFD700;
+            max-width: 350px;
+            width: 100%;
+        }
+        
+        .winner-badge {
+            background: #FF416C;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        
+        .winner-photo {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 6px solid #8E2DE2;
+            margin: 0 auto 20px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+        }
+        
+        .winner-name {
+            font-size: 2rem;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        .winner-title {
+            font-size: 1.3rem;
+            color: #8E2DE2;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .winner-phone {
+            font-size: 1.5rem;
+            color: #4CAF50;
+            font-weight: bold;
+            margin-bottom: 20px;
+            background: rgba(76, 175, 80, 0.1);
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        .congrats-message {
+            font-size: 1.5rem;
+            color: #FF416C;
+            font-weight: bold;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+        
+        .instructions {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 30px;
+            max-width: 800px;
+            text-align: center;
+        }
+        
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .spinning {
+            animation: pulse 0.5s infinite alternate;
+        }
+        
+        @keyframes pulse {
+            from { opacity: 1; }
+            to { opacity: 0.7; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎡 Lucky Partner Wheel 🎡</h1>
+        <p class="tagline">Spin to find your perfect match from these 4 amazing partners!</p>
+    </div>
+    
+    <div class="container">
+        <div class="wheel-section">
+            <div class="wheel">
+                <div class="pointer"></div>
+                <div class="wheel-circle" id="wheel"></div>
+            </div>
+            <button class="spin-button" id="spinButton">🎯 SPIN FOR PARTNER 🎯</button>
+        </div>
+        
+        <div class="result-section">
+            <div class="winner-card" id="winnerCard">
+                <div class="winner-badge">🏆 LUCKY WINNER 🏆</div>
+                <h3 class="congrats-message">🎉 Congratulations! You found your perfect match! 🎉</h3>
+                <img class="winner-photo" id="winnerPhoto" src="" alt="Lucky Partner">
+                <h2 class="winner-name" id="winnerName"></h2>
+                <div class="winner-title" id="winnerTitle"></div>
+                <p class="winner-phone" id="winnerPhone"></p>
+                <p style="color: #666; margin-top: 15px;">This could be the start of something amazing! 💖</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="instructions">
+        <h3>✨ How to Play ✨</h3>
+        <p>1. Click the SPIN button to rotate the wheel</p>
+        <p>2. Wait for the wheel to stop on your lucky partner</p>
+        <p>3. See their photo and contact information</p>
+        <p>4. Spin again to meet a different partner!</p>
+    </div>
+    
+    <footer>
+        <p>Lucky Partner Wheel Game | Your perfect match awaits!</p>
+    </footer>
+
+    <script>
+        // ============================================
+        // YOUR 4 PARTNERS WITH ACTUAL PHOTOS
+        // ============================================
+        const partners = [
+            { 
+                name: "Pilot", 
+                photo: "https://i.ibb.co/zHTDX44j/Whats-App-Image-2025-12-30-at-11-49-37-PM.jpg", 
+                title: "Adventure Partner",
+                phone: "8787506962"
+            },
+            { 
+                name: "Piku", 
+                photo: "https://i.ibb.co/LDWWJhKy/Whats-App-Image-2025-12-30-at-11-50-58-PM.jpg", 
+                title: "Creative Partner",
+                phone: "8787405435"
+            },
+            { 
+                name: "Paikhomba", 
+                photo: "https://i.ibb.co/3ySGRJK9/Whats-App-Image-2025-12-30-at-11-47-27-PM.jpg", 
+                title: "Loyal Partner",
+                phone: "7005303110"
+            },
+            { 
+                name: "Kaimon", 
+                photo: "https://i.ibb.co/Y4yDStML/Whats-App-Image-2025-12-30-at-11-45-46-PM.jpg", 
+                title: "Fun Partner",
+                phone: "8257993452"
+            }
+        ];
+        // ============================================
+        
+        const wheel = document.getElementById('wheel');
+        const spinButton = document.getElementById('spinButton');
+        const winnerCard = document.getElementById('winnerCard');
+        const winnerPhoto = document.getElementById('winnerPhoto');
+        const winnerName = document.getElementById('winnerName');
+        const winnerTitle = document.getElementById('winnerTitle');
+        const winnerPhone = document.getElementById('winnerPhone');
+        
+        let isSpinning = false;
+        let currentRotation = 0;
+        
+        // Create wheel segments
+        function createWheelSegments() {
+            wheel.innerHTML = '';
+            const segmentCount = partners.length;
+            const segmentAngle = 360 / segmentCount;
+            
+            // Colors for each segment
+            const colors = ['#FF6B6B', '#4ECDC4', '#FFD166', '#8E2DE2'];
+            
+            for (let i = 0; i < segmentCount; i++) {
+                const segment = document.createElement('div');
+                segment.className = 'wheel-segment';
+                segment.style.transform = `rotate(${i * segmentAngle}deg)`;
+                segment.style.backgroundColor = colors[i % colors.length];
+                
+                // Add photo
+                const photo = document.createElement('img');
+                photo.className = 'segment-photo';
+                photo.src = partners[i].photo;
+                photo.alt = partners[i].name;
+                
+                // Add name
+                const name = document.createElement('div');
+                name.className = 'segment-name';
+                name.textContent = partners[i].name;
+                
+                // Add partner type
+                const type = document.createElement('div');
+                type.className = 'segment-type';
+                type.textContent = partners[i].title;
+                
+                segment.appendChild(photo);
+                segment.appendChild(name);
+                segment.appendChild(type);
+                
+                wheel.appendChild(segment);
+            }
+        }
+        
+        // Spin the wheel
+        function spinWheel() {
+            if (isSpinning) return;
+            
+            isSpinning = true;
+            spinButton.disabled = true;
+            spinButton.classList.add('spinning');
+            winnerCard.style.display = 'none';
+            
+            // Calculate random rotation
+            const segmentAngle = 360 / partners.length;
+            const randomPartner = Math.floor(Math.random() * partners.length);
+            const extraRotation = 5;
+            
+            // Calculate final rotation (3 full spins + random segment)
+            const newRotation = currentRotation + 1080 + (360 - (randomPartner * segmentAngle)) + extraRotation;
+            
+            // Apply rotation
+            wheel.style.transform = `rotate(${newRotation}deg)`;
+            currentRotation = newRotation % 360;
+            
+            // Show result after spinning
+            setTimeout(() => {
+                showWinner(randomPartner);
+                isSpinning = false;
+                spinButton.disabled = false;
+                spinButton.classList.remove('spinning');
+            }, 4000);
+        }
+        
+        // Display winner
+        function showWinner(index) {
+            const partner = partners[index];
+            
+            winnerPhoto.src = partner.photo;
+            winnerPhoto.alt = partner.name;
+            winnerName.textContent = partner.name;
+            winnerTitle.textContent = partner.title;
+            winnerPhone.textContent = `Contact: ${partner.phone}`;
+            
+            // Show winner card
+            winnerCard.style.display = 'block';
+            
+            // Add confetti effect
+            createConfetti();
+        }
+        
+        // Confetti effect
+        function createConfetti() {
+            const colors = ['#FF6B6B', '#4ECDC4', '#FFD166', '#8E2DE2', '#FF416C'];
+            
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.position = 'fixed';
+                confetti.style.width = '10px';
+                confetti.style.height = '10px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = '-20px';
+                confetti.style.zIndex = '9999';
+                confetti.style.opacity = '0.9';
+                
+                document.body.appendChild(confetti);
+                
+                // Animation
+                const animation = confetti.animate([
+                    { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                    { transform: `translateY(${window.innerHeight + 100}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }
+                ], {
+                    duration: 1500 + Math.random() * 2000,
+                    easing: 'cubic-bezier(0.215, 0.610, 0.355, 1)'
+                });
+                
+                // Remove after animation
+                animation.onfinish = () => {
+                    confetti.remove();
+                };
+            }
+        }
+        
+        // Initialize the wheel
+        createWheelSegments();
+        
+        // Event listener for spin button
+        spinButton.addEventListener('click', spinWheel);
+        
+        // Show a random partner when page loads
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const randomIndex = Math.floor(Math.random() * partners.length);
+                showWinner(randomIndex);
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
